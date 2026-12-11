@@ -46,6 +46,7 @@ private val dataModule = module {
             install(HttpTimeout) {
                 connectTimeoutMillis = AppConfig.CONNECT_TIMEOUT_MS
                 requestTimeoutMillis = AppConfig.REQUEST_TIMEOUT_MS
+                socketTimeoutMillis = AppConfig.REQUEST_TIMEOUT_MS
             }
         }
     }

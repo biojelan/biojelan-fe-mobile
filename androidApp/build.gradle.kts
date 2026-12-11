@@ -13,6 +13,10 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
 }
 
+base {
+    archivesName.set("BioJelan")
+}
+
 android {
     namespace = "id.biojelan.mobile"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -31,7 +35,12 @@ android {
     }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
     compileOptions {

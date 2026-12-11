@@ -55,6 +55,7 @@ class AuthViewModel(private val auth: AuthRepository) : BaseViewModel() {
     }
 
     fun forgotPassword(email: String) {
+        if (_state.value.loading) return
         if (!isEmail(email)) {
             _state.update { it.copy(fieldErrors = mapOf("email" to "Masukkan email yang valid."), error = null) }
             return
@@ -70,6 +71,7 @@ class AuthViewModel(private val auth: AuthRepository) : BaseViewModel() {
 
     /** Sukses login/register memicu perubahan SessionState -> App berpindah layar sendiri. */
     private fun submit(block: suspend () -> ApiResult<Unit>) {
+        if (_state.value.loading) return
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null, fieldErrors = emptyMap()) }
             when (val result = block()) {

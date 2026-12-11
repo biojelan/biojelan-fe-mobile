@@ -71,6 +71,6 @@ abstract class BaseViewModel : ViewModel() {
     protected fun cancelAutoRefresh() = autoRefresher.cancel()
 
     private companion object {
-        const val MSG_UP_TO_DATE = "Data sudah sudah diperbarui."
+        const val MSG_UP_TO_DATE = "Data sudah diperbarui."
     }
 }

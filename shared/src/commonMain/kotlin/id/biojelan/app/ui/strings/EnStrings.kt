@@ -333,6 +333,8 @@ object EnStrings : BioStrings {
     override val editProfile = "Edit profile"
     override val changePassword = "Change password"
     override val logout = "Log out"
+    override val logoutConfirmTitle = "Log out of your account?"
+    override val logoutConfirmBody = "You will need to sign in again to access your account and transactions."
     override val deleteAccount = "Delete account"
 
     override val editProfileTitle = "Edit profile"

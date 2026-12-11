@@ -151,15 +151,17 @@ class DriverViewModel(
         return viewModelScope.launch {
             val hadData = _state.value.transactions.isNotEmpty()
             _state.update { it.copy(loading = true, error = null) }
-            launch { refreshPickup() }
-            when (val result = transactions.driverTransactions()) {
-                is ApiResult.Success -> {
-                    val sorted = result.data.sortedByDescending { tx -> parseIsoMillis(tx.createdAt) ?: 0L }
-                    _state.update { it.copy(transactions = sorted, loading = false) }
-                }
-                is ApiResult.Failure -> {
-                    _state.update { it.copy(loading = false, error = result.message) }
-                    if (hadData) toast(result.message)
+            coroutineScope {
+                launch { refreshPickup() }
+                when (val result = transactions.driverTransactions()) {
+                    is ApiResult.Success -> {
+                        val sorted = result.data.sortedByDescending { tx -> parseIsoMillis(tx.createdAt) ?: 0L }
+                        _state.update { it.copy(transactions = sorted, loading = false) }
+                    }
+                    is ApiResult.Failure -> {
+                        _state.update { it.copy(loading = false, error = result.message) }
+                        if (hadData) toast(result.message)
+                    }
                 }
             }
             maybeAutoComplete()

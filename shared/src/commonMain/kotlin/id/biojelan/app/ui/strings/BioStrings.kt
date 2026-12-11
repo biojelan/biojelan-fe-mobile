@@ -342,6 +342,8 @@ interface BioStrings {
     val editProfile: String
     val changePassword: String
     val logout: String
+    val logoutConfirmTitle: String
+    val logoutConfirmBody: String
     val deleteAccount: String
 
     // ---- Edit profile

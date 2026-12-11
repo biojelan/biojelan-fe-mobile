@@ -166,16 +166,17 @@ data class ClientCheckDto(
  * Satu model untuk semua respons transaksi. Nama pihak lawan beda per sisi:
  * daftar Agen -> `client_name`, daftar Klien -> `agen_name`. `client_id` bernilai null untuk transaksi tamu.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class TransactionDto(
     @SerialName("transaction_id") @Serializable(with = FlexibleStringSerializer::class)
     val transactionId: String = "",
-    @SerialName("agen_id") @Serializable(with = FlexibleStringSerializer::class)
+    @SerialName("agen_id") @JsonNames("agent_id") @Serializable(with = FlexibleStringSerializer::class)
     val agenId: String = "",
     @SerialName("client_id") @Serializable(with = FlexibleStringSerializer::class)
     val klienId: String = "",
     @SerialName("client_name") val klienName: String = "",
-    @SerialName("agen_name") val agenName: String = "",
+    @SerialName("agen_name") @JsonNames("agent_name") val agenName: String = "",
     @SerialName("volume_liter") @Serializable(with = FlexibleDoubleSerializer::class)
     val volumeLiter: Double = 0.0,
     @Serializable(with = FlexibleLongSerializer::class) val price: Long = 0L,
@@ -254,13 +255,14 @@ data class PriceDto(
  * (Driver). Respons Driver hanya memuat `pickup_id`, `status`, `updated_at`, sisanya berisi default.
  * Pembuatan pickup (sisi Kilang) belum ada di API maupun dashboard web saat ini.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class PickupStatusDto(
     @SerialName("pickup_id") @Serializable(with = FlexibleStringSerializer::class)
     val pickupId: String = "",
     @SerialName("driver_id") @Serializable(with = FlexibleStringSerializer::class)
     val driverId: String = "",
-    @SerialName("agen_id") @Serializable(with = FlexibleStringSerializer::class)
+    @SerialName("agen_id") @JsonNames("agent_id") @Serializable(with = FlexibleStringSerializer::class)
     val agenId: String = "",
     val date: String = "",
     /** ASSIGNED, OTW, ARRIVED, COMPLETED, CANCELLED. */

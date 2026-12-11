@@ -334,6 +334,8 @@ object IdStrings : BioStrings {
     override val editProfile = "Ubah profil"
     override val changePassword = "Ubah kata sandi"
     override val logout = "Keluar"
+    override val logoutConfirmTitle = "Keluar dari akun?"
+    override val logoutConfirmBody = "Anda perlu masuk kembali untuk mengakses akun dan transaksi Anda."
     override val deleteAccount = "Hapus akun"
 
     override val editProfileTitle = "Ubah profil"

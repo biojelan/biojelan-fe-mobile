@@ -13,6 +13,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -87,10 +88,11 @@ class ApiClient(
         if (!httpOk || successFlag == false || looksFailed) {
             // Hanya 401 yang berarti token ditolak. 403 = akun nonaktif / bukan peran yang sesuai: jangan paksa logout.
             val unauthorized = status == 401 || (status != 403 && status != 429 && message?.contains("unauthorized", ignoreCase = true) == true)
+            val validationDetail = firstValidationError(root?.get("errors"))
             val translated = when (status) {
                 403 -> MSG_FORBIDDEN
                 429 -> MSG_TOO_MANY
-                else -> translate(message)
+                else -> translate(validationDetail) ?: translate(message)
             }
             return ApiResult.Failure(
                 message = translated ?: if (unauthorized) MSG_SESSION_EXPIRED else "Terjadi kesalahan pada server ($status).",
@@ -105,6 +107,25 @@ class ApiClient(
         } catch (e: Exception) {
             ApiResult.Failure("Format data dari server tidak sesuai.", ApiResult.Kind.Server, status)
         }
+    }
+
+    /** Ekstrak pesan validasi pertama dari objek `errors` khas Laravel (HTTP 422). */
+    private fun firstValidationError(errors: JsonElement?): String? {
+        val obj = errors as? JsonObject ?: return null
+        for (value in obj.values) {
+            when (value) {
+                is JsonArray -> {
+                    val first = (value.firstOrNull() as? JsonPrimitive)?.contentOrNull?.trim()
+                    if (!first.isNullOrEmpty()) return first
+                }
+                is JsonPrimitive -> {
+                    val text = value.contentOrNull?.trim()
+                    if (!text.isNullOrEmpty()) return text
+                }
+                else -> Unit
+            }
+        }
+        return null
     }
 
     /**

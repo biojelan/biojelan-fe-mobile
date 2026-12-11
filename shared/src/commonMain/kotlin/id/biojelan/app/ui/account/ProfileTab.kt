@@ -77,7 +77,7 @@ import id.biojelan.app.ui.theme.ThemeController
 import id.biojelan.app.data.local.LiveAlerts
 import org.koin.compose.koinInject
 
-private enum class ProfileSheet { None, Edit, Password, Delete }
+private enum class ProfileSheet { None, Edit, Password, Logout, Delete }
 
 /** Tab Profil untuk Klien maupun Agen (bagian Agen muncul jika `user.agen != null`). */
 @Composable
@@ -180,7 +180,7 @@ fun ProfileTab(user: UserDto, account: AccountViewModel) {
                             trailing = { BioSwitch(checked = alertsOn, onCheckedChange = liveAlerts::setEnabled) },
                         )
                         HairLine()
-                        ProfileRow(BioIcons.Logout, s.logout, tint = c.rust, onClick = { if (!busy) account.logout() })
+                        ProfileRow(BioIcons.Logout, s.logout, tint = c.rust, onClick = { if (!busy) sheet = ProfileSheet.Logout })
                     }
                 }
             }
@@ -203,6 +203,7 @@ fun ProfileTab(user: UserDto, account: AccountViewModel) {
     when (sheet) {
         ProfileSheet.Edit -> EditProfileSheet(user, account) { sheet = ProfileSheet.None }
         ProfileSheet.Password -> ChangePasswordSheet(account) { sheet = ProfileSheet.None }
+        ProfileSheet.Logout -> LogoutConfirmSheet(account) { sheet = ProfileSheet.None }
         ProfileSheet.Delete -> DeleteAccountSheet(account) { sheet = ProfileSheet.None }
         ProfileSheet.None -> Unit
     }
@@ -374,8 +375,8 @@ private fun EditProfileSheet(user: UserDto, account: AccountViewModel, onClose: 
             BioField(s.fieldBankName, bank, { bank = it }, placeholder = s.placeholderBankName)
             BioField(s.fieldAccountNumber, accountNumber, { accountNumber = it }, keyboardType = KeyboardType.Number)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BioField(s.fieldOpenTime, openAt, { openAt = it }, Modifier.weight(1f), placeholder = s.placeholderOpenTime, error = errors["openAt"], keyboardType = KeyboardType.Number)
-                BioField(s.fieldCloseTime, closeAt, { closeAt = it }, Modifier.weight(1f), placeholder = s.placeholderCloseTime, error = errors["closeAt"], keyboardType = KeyboardType.Number)
+                BioField(s.fieldOpenTime, openAt, { openAt = it }, Modifier.weight(1f), placeholder = s.placeholderOpenTime, error = errors["openAt"], keyboardType = KeyboardType.Ascii)
+                BioField(s.fieldCloseTime, closeAt, { closeAt = it }, Modifier.weight(1f), placeholder = s.placeholderCloseTime, error = errors["closeAt"], keyboardType = KeyboardType.Ascii)
             }
             Text(s.fieldOpenDays, style = BioTheme.type.label, color = c.inkSoft, modifier = Modifier.padding(bottom = 6.dp))
             Row(
@@ -453,6 +454,38 @@ private fun ChangePasswordSheet(account: AccountViewModel, onClose: () -> Unit) 
         )
         serverError?.let { NoteBox(it, tone = NoteTone.Rust, icon = BioIcons.Alert, modifier = Modifier.padding(bottom = 12.dp)) }
         BioButton(s.savePassword, onClick = { submit() }, loading = busy, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun LogoutConfirmSheet(account: AccountViewModel, onClose: () -> Unit) {
+    val c = BioTheme.colors
+    val s = BioText.current
+    val busy by account.busy.collectAsStateWithLifecycle()
+
+    BioSheet(s.logoutConfirmTitle, onDismiss = onClose) {
+        Text(
+            s.logoutConfirmBody,
+            style = BioTheme.type.body,
+            color = c.muted,
+            modifier = Modifier.padding(bottom = 18.dp),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BioButton(
+                s.cancel,
+                onClick = onClose,
+                style = BtnStyle.Outline,
+                enabled = !busy,
+                modifier = Modifier.weight(1f),
+            )
+            BioButton(
+                s.logout,
+                onClick = { account.logout() },
+                style = BtnStyle.Rust,
+                loading = busy,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
