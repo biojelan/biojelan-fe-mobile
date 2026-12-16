@@ -10,7 +10,7 @@ object AppConfig {
      * di dokumen, bukan server yang benar-benar hidup). Tanpa trailing slash: `ApiClient` menempelkan
      * path yang sudah diawali "/" (mis. "/api/login"), jadi slash ganda kalau ditambah di sini.
      */
-    const val BASE_URL = "https://biojelan.callmeoda.web.id"
+    const val BASE_URL = "https://biojelan.odatech.my.id"
 
     const val CONNECT_TIMEOUT_MS = 10_000L
     const val REQUEST_TIMEOUT_MS = 20_000L
